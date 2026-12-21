@@ -14,6 +14,10 @@ func createUsersTable(ctx context.Context) error {
 		table.Timestamp("email_verified_at").Nullable()
 		table.String("password")
 		table.RememberToken()
+		table.Boolean("is_active").Default(true)
+		table.Boolean("must_change_password").Default(false)
+		table.TimestampTZ("password_changed_at").Nullable()
+		table.TimestampTZ("last_login_at").Nullable()
 		table.Timestamps()
 	})
 }

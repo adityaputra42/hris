@@ -15,8 +15,13 @@ type User struct {
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	IsActive           bool       `json:"is_active" db:",default"`
+	MustChangePassword bool       `json:"must_change_password" db:",default"`
+	PasswordChangedAt  *time.Time `json:"password_changed_at"`
+	LastLoginAt        *time.Time `json:"last_login_at"`
+
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 var _ auth.Authenticatable = User{}

@@ -10,6 +10,7 @@ import (
 )
 
 var All = []laravel.Seeder{
+	{Name: "rbac", Run: rbacSeed, WithoutEvents: true},
 	{Name: "database", Run: database, WithoutEvents: true},
 }
 
