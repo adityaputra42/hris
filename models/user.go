@@ -15,6 +15,7 @@ type User struct {
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	Password        string     `json:"-"`
 	RememberToken   *string    `json:"-"`
+
 	IsActive           bool       `json:"is_active" db:",default"`
 	MustChangePassword bool       `json:"must_change_password" db:",default"`
 	PasswordChangedAt  *time.Time `json:"password_changed_at"`

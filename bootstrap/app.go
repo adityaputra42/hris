@@ -1,6 +1,8 @@
 package bootstrap
 
 import (
+	"context"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -9,6 +11,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/access"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -19,6 +22,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/rbac"
 )
 
 func Options() laravel.Options {
@@ -33,11 +37,14 @@ func Options() laravel.Options {
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
+				Share:          share,
+				ErrorPage:      "Error",
+				EncryptHistory: true,
 			})
 		},
 		Views: resources.Views,
+
+		Users: []laravel.UserProvider{laravel.Users(models.Users{})},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
@@ -55,7 +62,20 @@ func Options() laravel.Options {
 
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":             config.From(r).App.Name,
+		"status":           r.Session().Get("status"),
+		"auth.user":        models.CurrentUser(r),
+		"auth.permissions": inertia.Lazy(permissions(r)),
 	}, nil
+}
+
+func permissions(r *web.Request) func(context.Context) (rbac.Grants, error) {
+	return func(ctx context.Context) (rbac.Grants, error) {
+		user := models.CurrentUser(r)
+		if user == nil {
+			return rbac.Grants{}, nil
+		}
+
+		return access.Grants(ctx, user.ID)
+	}
 }
