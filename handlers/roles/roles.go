@@ -2,6 +2,7 @@ package roles
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"go.laravel.com/auth"
@@ -12,6 +13,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/audit"
 	"app/models"
 	"app/support/rbac"
 )
@@ -175,6 +177,17 @@ func Update(r *web.Request) *web.Response {
 		return replaceGrants(ctx, role.ID, ids, chosen)
 	})
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	granted := make([]string, 0, len(chosen))
+	for code, scope := range chosen {
+		granted = append(granted, code+":"+scope)
+	}
+
+	sort.Strings(granted)
+
+	if err := audit.Event(r, "role.permissions_updated", "role", role.ID, map[string]any{"grants": granted}); err != nil {
 		return web.Fail(err)
 	}
 

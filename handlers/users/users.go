@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/audit"
 	"app/models"
 	"app/policies"
 	"app/support/rbac"
@@ -178,6 +179,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := audit.Created(r, "user.created", "user", user.ID, user); err != nil {
+		return web.Fail(err)
+	}
+
 	inertia.Flash(r, "toast", "Pengguna berhasil dibuat.")
 
 	return web.RedirectRoute("users.index")
@@ -245,6 +250,7 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	actor := models.CurrentUser(r)
+	before := user
 
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := model.Update(ctx, &user, values); err != nil {
@@ -258,6 +264,10 @@ func Update(r *web.Request) *web.Response {
 		return syncRoles(ctx, user.ID, form.RoleIDs, actor.ID)
 	})
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := audit.Updated(r, "user.updated", "user", user.ID, before, user); err != nil {
 		return web.Fail(err)
 	}
 

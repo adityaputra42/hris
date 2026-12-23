@@ -9,8 +9,19 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/handlers/auditlogs"
+	"app/handlers/branches"
+	"app/handlers/company"
 	"app/handlers/dashboard"
+	"app/handlers/departments"
+	"app/handlers/employeeassignments"
+	"app/handlers/employeebankaccounts"
+	"app/handlers/employeecontacts"
+	"app/handlers/employees"
+	"app/handlers/employeeterminations"
+	"app/handlers/employmenttypes"
 	"app/handlers/passwords"
+	"app/handlers/positions"
 	"app/handlers/roles"
 	"app/handlers/sessions"
 	"app/handlers/useractivations"
@@ -73,4 +84,58 @@ func administration(route *routing.Router) {
 		Edit:   roles.Edit,
 		Update: roles.Update,
 	})
+
+	can(rbac.CompanyView).Singleton("company", routing.Singleton{Edit: company.Edit})
+	can(rbac.CompanyManage).Singleton("company", routing.Singleton{Update: company.Update})
+
+	can(rbac.BranchView).Resource("branches", routing.Resource{Index: branches.Index})
+	can(rbac.BranchManage).Resource("branches", routing.Resource{
+		Create: branches.Create,
+		Store:  branches.Store,
+		Edit:   branches.Edit,
+		Update: branches.Update,
+	})
+
+	can(rbac.DepartmentView).Resource("departments", routing.Resource{Index: departments.Index})
+	can(rbac.DepartmentManage).Resource("departments", routing.Resource{
+		Create: departments.Create,
+		Store:  departments.Store,
+		Edit:   departments.Edit,
+		Update: departments.Update,
+	})
+
+	can(rbac.PositionView).Resource("positions", routing.Resource{Index: positions.Index})
+	can(rbac.PositionManage).Resource("positions", routing.Resource{
+		Create: positions.Create,
+		Store:  positions.Store,
+		Edit:   positions.Edit,
+		Update: positions.Update,
+	})
+
+	can(rbac.EmploymentTypeView).Resource("employment-types", routing.Resource{Index: employmenttypes.Index})
+	can(rbac.EmploymentTypeManage).Resource("employment-types", routing.Resource{
+		Create: employmenttypes.Create,
+		Store:  employmenttypes.Store,
+		Edit:   employmenttypes.Edit,
+		Update: employmenttypes.Update,
+	})
+
+	can(rbac.AuditLogView).Get("/audit-logs", auditlogs.Index).Name("audit-logs.index")
+
+	can(rbac.EmployeeView).Resource("employees", routing.Resource{Index: employees.Index, Show: employees.Show})
+	can(rbac.EmployeeCreate).Resource("employees", routing.Resource{Create: employees.Create, Store: employees.Store})
+	can(rbac.EmployeeUpdate).Resource("employees", routing.Resource{Edit: employees.Edit, Update: employees.Update})
+
+	member := func(permission string) *routing.Router {
+		return can(permission).Prefix("/employees/{employee}").Name("employees.")
+	}
+
+	member(rbac.EmployeeUpdate).Resource("assignments", routing.Resource{Store: employeeassignments.Store})
+	member(rbac.EmployeeTerminate).Singleton("termination", routing.Singleton{Store: employeeterminations.Store})
+
+	member(rbac.EmployeeUpdate).Resource("bank-accounts", routing.Resource{Store: employeebankaccounts.Store})
+	can(rbac.EmployeeUpdate).Resource("bank-accounts", routing.Resource{Destroy: employeebankaccounts.Destroy})
+
+	member(rbac.EmployeeUpdate).Resource("emergency-contacts", routing.Resource{Store: employeecontacts.Store})
+	can(rbac.EmployeeUpdate).Resource("emergency-contacts", routing.Resource{Destroy: employeecontacts.Destroy})
 }

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/audit"
 	"app/models"
 )
 
@@ -17,6 +18,10 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if err := model.Update(r, &user, db.Values{"is_active": true}); err != nil {
+		return web.Fail(err)
+	}
+
+	if err := audit.Event(r, "user.activated", "user", user.ID, nil); err != nil {
 		return web.Fail(err)
 	}
 
@@ -36,6 +41,10 @@ func Destroy(r *web.Request) *web.Response {
 	}
 
 	if err := model.Update(r, &user, db.Values{"is_active": false}); err != nil {
+		return web.Fail(err)
+	}
+
+	if err := audit.Event(r, "user.deactivated", "user", user.ID, nil); err != nil {
 		return web.Fail(err)
 	}
 

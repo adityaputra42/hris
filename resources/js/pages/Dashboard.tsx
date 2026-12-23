@@ -14,6 +14,12 @@ type Shortcut = {
 };
 
 const shortcuts: Shortcut[] = [
+    {
+        title: 'Karyawan',
+        description: 'Data karyawan dan riwayat kepegawaian.',
+        href: '/employees',
+        permission: 'employee.view',
+    },
     { title: 'Pengguna', description: 'Kelola akun dan role pengguna.', href: '/users', permission: 'user.view' },
     {
         title: 'Role & Akses',
