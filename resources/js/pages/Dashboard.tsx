@@ -15,6 +15,12 @@ type Shortcut = {
 
 const shortcuts: Shortcut[] = [
     {
+        title: 'Absensi',
+        description: 'Clock in dan clock out hari ini.',
+        href: '/attendance',
+        permission: 'attendance.clock',
+    },
+    {
         title: 'Karyawan',
         description: 'Data karyawan dan riwayat kepegawaian.',
         href: '/employees',

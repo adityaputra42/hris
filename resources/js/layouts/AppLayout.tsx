@@ -18,6 +18,15 @@ type NavSection = {
 const navigation: NavSection[] = [
     { items: [{ label: 'Dashboard', href: '/dashboard' }] },
     {
+        title: 'Absensi',
+        items: [
+            { label: 'Absensi Saya', href: '/attendance', permission: 'attendance.clock' },
+            { label: 'Rekap Absensi', href: '/attendance/records', permission: 'attendance.view' },
+            { label: 'Shift', href: '/shifts', permission: 'shift.view' },
+            { label: 'Jadwal Shift', href: '/shift-assignments', permission: 'schedule.view' },
+        ],
+    },
+    {
         title: 'Karyawan',
         items: [{ label: 'Data Karyawan', href: '/employees', permission: 'employee.view' }],
     },

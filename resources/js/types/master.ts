@@ -20,9 +20,9 @@ export type MasterOption = {
 export type MasterField = {
     name: string;
     label: string;
-    type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'checkbox' | 'heading';
+    type: 'text' | 'textarea' | 'number' | 'date' | 'time' | 'weekdays' | 'select' | 'checkbox' | 'heading';
     hint?: string;
     options?: MasterOption[];
 };
 
-export type MasterValue = string | number | boolean | null;
+export type MasterValue = string | number | boolean | number[] | null;

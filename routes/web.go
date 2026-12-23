@@ -9,7 +9,11 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/handlers/attendance"
+	"app/handlers/attendancerecords"
 	"app/handlers/auditlogs"
+	"app/handlers/clockins"
+	"app/handlers/clockouts"
 	"app/handlers/branches"
 	"app/handlers/company"
 	"app/handlers/dashboard"
@@ -23,6 +27,8 @@ import (
 	"app/handlers/passwords"
 	"app/handlers/positions"
 	"app/handlers/roles"
+	"app/handlers/shiftassignments"
+	"app/handlers/shifts"
 	"app/handlers/sessions"
 	"app/handlers/useractivations"
 	"app/handlers/users"
@@ -138,4 +144,28 @@ func administration(route *routing.Router) {
 
 	member(rbac.EmployeeUpdate).Resource("emergency-contacts", routing.Resource{Store: employeecontacts.Store})
 	can(rbac.EmployeeUpdate).Resource("emergency-contacts", routing.Resource{Destroy: employeecontacts.Destroy})
+
+	can(rbac.AttendanceClock).Get("/attendance", attendance.Show).Name("attendance.show")
+	can(rbac.AttendanceClock).Resource("clock-ins", routing.Resource{Store: clockins.Store})
+	can(rbac.AttendanceClock).Resource("clock-outs", routing.Resource{Store: clockouts.Store})
+	can(rbac.AttendanceView).Get("/attendance/records", attendancerecords.Index).Name("attendance.records")
+
+	can(rbac.ShiftView).Resource("shifts", routing.Resource{Index: shifts.Index})
+	can(rbac.ShiftManage).Resource("shifts", routing.Resource{
+		Create: shifts.Create,
+		Store:  shifts.Store,
+		Edit:   shifts.Edit,
+		Update: shifts.Update,
+	})
+
+	can(rbac.ScheduleView).Resource("shift-assignments", routing.Resource{
+		Index:     shiftassignments.Index,
+		Parameter: "employee_shift_assignment",
+	})
+	can(rbac.ScheduleManage).Resource("shift-assignments", routing.Resource{
+		Create:    shiftassignments.Create,
+		Store:     shiftassignments.Store,
+		Destroy:   shiftassignments.Destroy,
+		Parameter: "employee_shift_assignment",
+	})
 }

@@ -39,6 +39,10 @@ func (s *EmployeeScope) Allows(employeeID int64) bool {
 	return ok
 }
 
+func (s *EmployeeScope) IDs() []int64 {
+	return keys(s.ids)
+}
+
 func (s *EmployeeScope) Filter(query *model.Builder[models.Employee]) *model.Builder[models.Employee] {
 	if s.unrestricted {
 		return query

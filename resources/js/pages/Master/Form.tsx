@@ -14,6 +14,8 @@ type Props = {
     readOnly: boolean;
 };
 
+const weekdays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
 const selectClass =
     'w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-600 focus:ring-1 focus:ring-primary-600 focus:outline-none disabled:bg-gray-50';
 
@@ -24,6 +26,10 @@ function initialValue(field: MasterField, value: MasterValue | undefined): Maste
 
     if (field.type === 'checkbox') {
         return false;
+    }
+
+    if (field.type === 'weekdays') {
+        return [];
     }
 
     return field.type === 'select' ? null : '';
@@ -84,6 +90,38 @@ export default function Form({ resource, action, method, fields, values, readOnl
                         />
                     </Field>
                 );
+            case 'weekdays':
+                return (
+                    <fieldset>
+                        <legend className="mb-1 text-sm font-medium text-gray-700">{field.label}</legend>
+                        <div className="flex flex-wrap gap-3">
+                            {weekdays.map((label, index) => {
+                                const day = index + 1;
+                                const selected = Array.isArray(value) ? value : [];
+
+                                return (
+                                    <Checkbox
+                                        key={day}
+                                        label={label}
+                                        disabled={readOnly}
+                                        checked={selected.includes(day)}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                field.name,
+                                                event.target.checked
+                                                    ? [...selected, day].sort((a, b) => a - b)
+                                                    : selected.filter((item) => item !== day),
+                                            )
+                                        }
+                                    />
+                                );
+                            })}
+                        </div>
+                        {form.errors[field.name] && (
+                            <span className="mt-1 block text-xs text-red-600">{form.errors[field.name]}</span>
+                        )}
+                    </fieldset>
+                );
             case 'heading':
                 return (
                     <h2 className="border-b border-gray-200 pt-2 pb-1 text-sm font-semibold text-gray-900">
@@ -117,7 +155,7 @@ export default function Form({ resource, action, method, fields, values, readOnl
                 return (
                     <Field label={field.label} error={form.errors[field.name]} hint={field.hint}>
                         <TextInput
-                            type={field.type === 'number' || field.type === 'date' ? field.type : 'text'}
+                            type={['number', 'date', 'time'].includes(field.type) ? field.type : 'text'}
                             disabled={readOnly}
                             value={
                                 typeof value === 'string'
